@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MusicHUD.App/MusicHUD.App.csproj" />
+    <Project Path="src/MusicHUD.Core/MusicHUD.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MusicHUD.Tests/MusicHUD.Tests.csproj" />
+  </Folder>
+</Solution>
