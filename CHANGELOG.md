@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 - transition preview
+
+- Release checks use GitHub's permanent repository ID ahead of the SenkifyMH rename.
+
 ## 0.1.0 — preview
 
 - Shared audio, playback queue, history, favorites and playlists.

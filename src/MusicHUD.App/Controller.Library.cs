@@ -251,7 +251,7 @@ internal sealed partial class Controller
     {
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repository}/releases?per_page=50");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/repositories/1479739675/releases?per_page=50");
             request.Headers.UserAgent.ParseAdd($"MusicHUD/{LocalVersion}");
             request.Headers.Accept.ParseAdd("application/vnd.github+json");
             using var response = await Releases.SendAsync(request);
