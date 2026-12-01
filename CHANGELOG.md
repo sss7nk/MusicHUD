@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — preview
+## 0.2.1 — preview
 
 - Rebranded to SenkifyMH with a collapsible left navigation, custom window chrome and redesigned home and overlay.
 - Added monochrome presets, independent background layers, custom palette and local wallpaper settings.

@@ -28,7 +28,7 @@ internal sealed partial class MainWindow
         VkPlaylist? selected = null;
         var full = Visual.Button(Caption("Full list", "Полный список"));
         var widget = Visual.Button(Caption("Widget", "Виджет"));
-        WebView2CompositionControl? browser = null;
+        WebView2? browser = null;
         var browserHost = new ContentControl();
         var open = Visual.Button(Caption("Open playlist", "Открыть плейлист"));
         open.Click += (_, _) => LoadPlaylist();
@@ -95,7 +95,7 @@ internal sealed partial class MainWindow
             }
             if (browser is not null) return;
 
-            var view = new WebView2CompositionControl();
+            var view = new WebView2();
             browser = view;
             browserHost.Content = view;
             open.IsEnabled = false;
