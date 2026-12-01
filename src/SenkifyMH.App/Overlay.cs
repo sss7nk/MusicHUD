@@ -93,10 +93,10 @@ internal sealed class Overlay : Window
         DockPanel.SetDock(art, Dock.Left); content.Children.Add(art);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         DockPanel.SetDock(buttons, Dock.Right);
-        buttons.Children.Add(Tiny("⏮", "Previous track", "Предыдущий трек", () => model.Move(-1)));
-        play = Tiny("▶", "Play / pause", "Воспроизвести / пауза", model.TogglePlay);
+        buttons.Children.Add(Tiny("⏮", "Previous track", "Предыдущий трек", () => model.MoveTransport(-1)));
+        play = Tiny("▶", "Play / pause", "Воспроизвести / пауза", model.ToggleTransport);
         buttons.Children.Add(play);
-        buttons.Children.Add(Tiny("⏭", "Next track", "Следующий трек", () => model.Move(1)));
+        buttons.Children.Add(Tiny("⏭", "Next track", "Следующий трек", () => model.MoveTransport(1)));
         expansion = Tiny("⌄", "Quick list", "Быстрый список", () => SetExpanded(!expanded));
         buttons.Children.Add(expansion);
         openPlayer = Tiny("↗", "Open player", "Открыть плеер", model.OpenMain); buttons.Children.Add(openPlayer);
@@ -113,7 +113,7 @@ internal sealed class Overlay : Window
         progress.VerticalAlignment = VerticalAlignment.Bottom;
         progress.Margin = new Thickness(19, 0, 19, 0); progress.Height = 6;
         progress.IsMoveToPointEnabled = true;
-        progress.ValueChanged += (_, e) => { if (!syncing && model.Duration > 0) model.Seek(e.NewValue); };
+        progress.ValueChanged += (_, e) => { if (!syncing && model.TransportCanSeek) model.SeekTransport(e.NewValue); };
         header.Children.Add(progress);
         body.Children.Add(header);
 
@@ -264,24 +264,24 @@ internal sealed class Overlay : Window
 
     public void UpdatePlayback()
     {
-        var current = model.Current;
-        trackText.Text = current?.Title ?? "SenkifyMH"; trackText.ToolTip = current?.Title;
-        artistText.Text = current?.Artist ?? Caption("Local music", "Локальная музыка"); artistText.ToolTip = current?.Artist;
-        SetGlyph(play, model.Playing ? "Ⅱ" : "▶"); play.Foreground = Accent;
+        trackText.Text = model.TransportTitle ?? "SenkifyMH"; trackText.ToolTip = model.TransportTitle;
+        artistText.Text = model.TransportArtist ?? Caption("Local music", "Локальная музыка"); artistText.ToolTip = model.TransportArtist;
+        SetGlyph(play, model.TransportPlaying ? "Ⅱ" : "▶"); play.Foreground = Accent;
+        mix.IsEnabled = repeat.IsEnabled = volume.IsEnabled = !model.VkActive;
         mix.Foreground = model.Settings.Shuffle ? Accent : Muted;
         repeat.Foreground = model.Settings.Repeat == RepeatMode.Off ? Muted : Accent;
         SetGlyph(repeat, model.Settings.Repeat == RepeatMode.One ? "↻¹" : "↻");
-        if (!ReferenceEquals(shownArt, model.Art)) { shownArt = model.Art; art.Child = Cover(shownArt, art.Width); }
+        if (!ReferenceEquals(shownArt, model.TransportArt)) { shownArt = model.TransportArt; art.Child = Cover(shownArt, art.Width); }
         UpdatePosition();
     }
 
     public void UpdatePosition()
     {
-        var label = $"{Clock(model.Position)} / {Clock(model.Duration)}";
+        var label = $"{Clock(model.TransportPosition)} / {(model.VkActive && model.TransportDuration <= 0 ? "—" : Clock(model.TransportDuration))}";
         progress.ToolTip = label; detail.Text = label;
         if (DraggingProgress) return;
         syncing = true;
-        progress.Maximum = Math.Max(1, model.Duration); progress.Value = model.Position; progress.IsEnabled = model.Duration > 0;
+        progress.Maximum = Math.Max(1, model.TransportDuration); progress.Value = model.TransportPosition; progress.IsEnabled = model.TransportCanSeek;
         syncing = false;
     }
 

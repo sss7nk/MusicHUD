@@ -71,6 +71,7 @@ internal sealed partial class Controller : IDisposable
         saveDebounce.Tick += (_, _) => { saveDebounce.Stop(); Save(); };
         pulse.Tick += (_, _) =>
         {
+            _ = main.PollVk();
             if (Playing || main.DraggingProgress || overlay.DraggingProgress) RefreshPosition();
             overlay.CheckFullscreen();
             if (Playing && DateTime.UtcNow - lastCheckpoint > TimeSpan.FromSeconds(15)) Save();
@@ -109,7 +110,7 @@ internal sealed partial class Controller : IDisposable
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add(Caption("Open player", "Открыть плеер"), null, (_, _) => OpenMain());
         menu.Items.Add(Caption("Show / hide overlay", "Показать / скрыть оверлей"), null, (_, _) => ToggleOverlay());
-        menu.Items.Add(Caption("Play / pause", "Воспроизвести / пауза"), null, (_, _) => TogglePlay());
+        menu.Items.Add(Caption("Play / pause", "Воспроизвести / пауза"), null, (_, _) => ToggleTransport());
         var click = menu.Items.Add(Caption("Pass clicks through", "Пропускать клики"), null, (_, _) =>
         {
             Settings.ClickThrough = !Settings.ClickThrough; SettingsChanged(true);
@@ -176,6 +177,7 @@ internal sealed partial class Controller : IDisposable
             Status = Caption("This file is unavailable or cannot be decoded.", "Файл недоступен или не удалось его декодировать.");
             return false;
         }
+        if (play) LeaveVkForLocal();
         Current = track;
         Art = LoadCover(track);
         if (Settings.Adaptive) SetTheme(Settings, CoverAccent(Art));
@@ -209,6 +211,7 @@ internal sealed partial class Controller : IDisposable
             {
                 if (Duration - Position < .2) audio.Seek(0);
                 audio.Play();
+                LeaveVkForLocal();
                 RecordPlay(Current);
             }
             MarkDirty();
@@ -353,6 +356,7 @@ internal sealed partial class Controller : IDisposable
         tray.Visible = false;
         tray.Dispose();
         menu?.Dispose();
+        main?.DisposeVk();
         audio.Dispose();
     }
 }

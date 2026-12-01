@@ -16,6 +16,7 @@ public sealed class Preferences
 {
     public string Language { get; set; } = "";
     public string VkPlaylistUrl { get; set; } = "";
+    public List<VkBookmark> VkPlaylists { get; set; } = [];
     public string MusicFolder { get; set; } = AppPaths.DefaultMusic;
     public string Size { get; set; } = "Compact";
     public string Theme { get; set; } = "Monochrome";
@@ -108,6 +109,7 @@ public sealed class Store
     {
         var state = JsonSerializer.Deserialize<LibraryState>(json) ?? throw new InvalidDataException();
         state.Settings.Appearance ??= new();
+        state.Settings.VkPlaylists ??= [];
         state.Favorites = new HashSet<string>(state.Favorites, StringComparer.OrdinalIgnoreCase);
         state.Pinned = new HashSet<string>(state.Pinned, StringComparer.OrdinalIgnoreCase);
         state.Lists = new Dictionary<string, List<string>>(state.Lists, StringComparer.OrdinalIgnoreCase);

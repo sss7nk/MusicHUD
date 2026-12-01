@@ -31,7 +31,7 @@ The main app works offline. WAV, MP3, Vorbis in OGG, FLAC and unprotected M4A ar
 
 The Spotify importer reads account-export JSON and Exportify CSV. It compares title, artist, album and duration where supplied. Review uncertain matches and choose local files before saving a playlist. Missing tracks can be browsed with a deliberate Bandcamp search. No audio is transferred by Spotify list import.
 
-The optional **VK Music** tab plays online through VK. Paste a VK playlist link, then choose **Full list** to open the full VK page inside the app. This requires an internet connection and Microsoft Edge WebView2 Runtime. VK controls track availability.
+The optional **VK Music** tab plays online through VK. Paste a VK playlist link once. Choose a saved playlist next time and select **Play playlist** to load the full list and start playback. The desktop overlay shows the current VK track and offers playback controls. This requires an internet connection and Microsoft Edge WebView2 Runtime. VK controls track availability.
 
 Data goes to `%LOCALAPPDATA%\SenkifyMH`. To carry your library database together with an unpacked copy of the app, explicitly launch with `SenkifyMH.exe --portable`. That profile stores its database in `Data` beside the executable and still references individual audio paths. Use Settings to export a private backup. Preserve local data while replacing app binaries and keep private backups out of public reports.
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 - preview
+
+- Show the active VK track, cover and timeline in the desktop overlay and connect its transport controls to VK.
+- Keep VK playback running when switching tabs or hiding the main window.
+- Save multiple VK playlists, restore the active one and expand the complete track list from the application.
+- Allow local installation when there is no legacy startup entry.
+
 ## 0.2.1 — preview
 
 - Rebranded to SenkifyMH with a collapsible left navigation, custom window chrome and redesigned home and overlay.

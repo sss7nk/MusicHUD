@@ -57,10 +57,10 @@ internal sealed partial class Controller
     {
         hotkeys = new HwndSource(new HwndSourceParameters("SenkifyMH shortcuts") { ParentWindow = new IntPtr(-3) });
         hotkeys.AddHook(ReceiveHotkey);
-        Add(0x20, TogglePlay); Add(0x25, () => Move(-1)); Add(0x27, () => Move(1));
+        Add(0x20, ToggleTransport); Add(0x25, () => MoveTransport(-1)); Add(0x27, () => MoveTransport(1));
         Add(0x48, ToggleOverlay); Add(0x44, () => { if (!OverlayShown) ToggleOverlay(); overlay.ToggleExpanded(); }); Add(0x4D, OpenMain);
         Add(0x4C, () => { Settings.ClickThrough = !Settings.ClickThrough; SettingsChanged(true); });
-        Add(0xB3, TogglePlay, false); Add(0xB1, () => Move(-1), false); Add(0xB0, () => Move(1), false);
+        Add(0xB3, ToggleTransport, false); Add(0xB1, () => MoveTransport(-1), false); Add(0xB0, () => MoveTransport(1), false);
 
         void Add(uint key, Action action, bool modifiers = true)
         {

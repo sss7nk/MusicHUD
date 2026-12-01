@@ -2,6 +2,11 @@ using System.Text.RegularExpressions;
 
 namespace SenkifyMH.Core;
 
+public sealed record VkBookmark(string Url, string Name)
+{
+    public override string ToString() => Name;
+}
+
 public sealed class VkPlaylist
 {
     private static readonly Regex PlaylistPath = new(

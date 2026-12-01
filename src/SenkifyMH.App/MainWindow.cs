@@ -127,10 +127,10 @@ internal sealed partial class MainWindow : Window
         var controls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         shuffle = Visual.Button("⤨", model.ToggleShuffle, Caption("Shuffle", "Перемешать"));
         controls.Children.Add(shuffle);
-        controls.Children.Add(Visual.Button("⏮", () => model.Move(-1), Caption("Previous track", "Предыдущий трек")));
-        play = Visual.Button("▶", model.TogglePlay, Caption("Play / pause", "Воспроизвести / пауза"), true);
+        controls.Children.Add(Visual.Button("⏮", () => model.MoveTransport(-1), Caption("Previous track", "Предыдущий трек")));
+        play = Visual.Button("▶", model.ToggleTransport, Caption("Play / pause", "Воспроизвести / пауза"), true);
         controls.Children.Add(play);
-        controls.Children.Add(Visual.Button("⏭", () => model.Move(1), Caption("Next track", "Следующий трек")));
+        controls.Children.Add(Visual.Button("⏭", () => model.MoveTransport(1), Caption("Next track", "Следующий трек")));
         repeat = Visual.Button("↻", model.CycleRepeat, Caption("Repeat mode", "Режим повтора"));
         controls.Children.Add(repeat);
         Put(actions, controls, Dock.Right);
@@ -149,7 +149,7 @@ internal sealed partial class MainWindow : Window
         Put(timeline, timing, Dock.Right);
         progress = Slider(1, Caption("Playback position", "Позиция воспроизведения"));
         progress.IsMoveToPointEnabled = true;
-        progress.ValueChanged += (_, e) => { if (!syncing && model.Duration > 0) model.Seek(e.NewValue); };
+        progress.ValueChanged += (_, e) => { if (!syncing && model.TransportCanSeek) model.SeekTransport(e.NewValue); };
         timeline.Children.Add(progress); outer.Children.Add(timeline);
         return outer;
     }
@@ -177,16 +177,17 @@ internal sealed partial class MainWindow : Window
     public void UpdatePlayback()
     {
         var track = model.Current;
-        title.Text = track?.Title ?? Caption("Nothing playing", "Музыка на паузе");
-        subtitle.Text = track?.Artist ?? Caption("Select a track from your library", "Выберите трек из библиотеки");
-        SetGlyph(play, model.Playing ? "Ⅱ" : "▶");
+        title.Text = model.TransportTitle ?? Caption("Nothing playing", "Музыка на паузе");
+        subtitle.Text = model.TransportArtist ?? Caption("Select a track from your library", "Выберите трек из библиотеки");
+        SetGlyph(play, model.TransportPlaying ? "Ⅱ" : "▶");
+        shuffle.IsEnabled = repeat.IsEnabled = favorite.IsEnabled = volume.IsEnabled = !model.VkActive;
         shuffle.Foreground = model.Settings.Shuffle ? Accent : Muted;
         repeat.Foreground = model.Settings.Repeat == RepeatMode.Off ? Muted : Accent;
         SetGlyph(repeat, model.Settings.Repeat == RepeatMode.One ? "↻¹" : "↻");
         SetGlyph(favorite, track is not null && model.State.Favorites.Contains(track.Path) ? "♥" : "♡");
-        if (!ReferenceEquals(shownArt, model.Art))
+        if (!ReferenceEquals(shownArt, model.TransportArt))
         {
-            shownArt = model.Art; art.Child = Cover(shownArt, 44);
+            shownArt = model.TransportArt; art.Child = Cover(shownArt, 44);
             if (model.Settings.Animations) art.BeginAnimation(OpacityProperty, new DoubleAnimation(.5, 1, TimeSpan.FromMilliseconds(160)));
         }
         status.Text = model.Status;
@@ -195,11 +196,11 @@ internal sealed partial class MainWindow : Window
 
     public void UpdatePosition()
     {
-        var duration = model.Duration;
-        timing.Text = $"{Clock(model.Position)} / {Clock(duration)}";
+        var duration = model.TransportDuration;
+        timing.Text = $"{Clock(model.TransportPosition)} / {(model.VkActive && duration <= 0 ? "—" : Clock(duration))}";
         if (DraggingProgress) return;
         syncing = true;
-        progress.Maximum = Math.Max(1, duration); progress.Value = model.Position; progress.IsEnabled = duration > 0;
+        progress.Maximum = Math.Max(1, duration); progress.Value = model.TransportPosition; progress.IsEnabled = model.TransportCanSeek;
         syncing = false;
     }
 
@@ -217,6 +218,7 @@ internal sealed partial class MainWindow : Window
             button.BorderBrush = active ? Accent : Brushes.Transparent;
             button.Background = active ? Surface : Brushes.Transparent;
         }
+        DetachVk();
         grid = null; search = null; group = null; settingsScroll = null; homeShelves = null;
         body.Content = page switch { "home" => Home(), "import" => ImportPage(), "settings" => SettingsPage(), "vk" => VkPage(), _ => TracksPage() };
         RefreshRows();

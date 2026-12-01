@@ -47,7 +47,7 @@ try {
     }
     $oldExe = Join-Path $parent 'MusicHUD/MusicHUD.exe'
     $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-    $legacy = Get-ItemPropertyValue -LiteralPath $runKey -Name MusicHUD -ErrorAction SilentlyContinue
+    $legacy = [Microsoft.Win32.Registry]::GetValue('HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run', 'MusicHUD', $null)
     if ($legacy -eq ('"{0}" --background' -f $oldExe)) {
         Set-ItemProperty -LiteralPath $runKey -Name SenkifyMH -Value ('"{0}" --background' -f (Join-Path $target 'SenkifyMH.exe'))
         Remove-ItemProperty -LiteralPath $runKey -Name MusicHUD
