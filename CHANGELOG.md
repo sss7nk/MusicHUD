@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — preview
+
+- Rebranded to SenkifyMH with a collapsible left navigation, custom window chrome and redesigned home and overlay.
+- Added monochrome presets, independent background layers, custom palette and local wallpaper settings.
+- Added backup-first migration for existing MusicHUD libraries and settings.
+
+- Open VK Music playlists in an optional online tab using the official VK widget and full playlist page.
+
 ## 0.1.0 — preview
 
 - Shared audio, playback queue, history, favorites and playlists.

@@ -9,7 +9,7 @@ labels: bug
 
 ## Steps using synthetic media
 
-## MusicHUD and Windows versions
+## SenkifyMH and Windows versions
 
 ## Expected behavior
 

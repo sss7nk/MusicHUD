@@ -16,18 +16,19 @@ $tag = "v$version"
 if ($ExpectedTag -and $ExpectedTag -cne $tag) { throw "Release tag must be $tag." }
 $stage = Join-Path $output '.stage'
 $nuget = @('-p:NuGetAuditMode=all', '-warnaserror:NU1903,NU1904')
-& $Dotnet publish src/MusicHUD.App -r win-x64 --self-contained -c Release -o $stage '-p:RestoreLockedMode=true' @nuget
+& $Dotnet publish src/SenkifyMH.App -r win-x64 --self-contained -c Release -o $stage '-p:RestoreLockedMode=true' @nuget
 if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
 $native = '^(Accessibility|clretwrc|clrgc|clrgcexp|clrjit|coreclr|D3DCompiler_47_cor3|hostfxr|hostpolicy|msquic|netstandard|PenImc_cor3|vcruntime140_cor3|wpfgfx_cor3|DirectWriteForwarder|ReachFramework|WindowsBase|WindowsFormsIntegration|mscorlib|mscorrc)\.dll$'
-$managed = '^(System([.][A-Za-z0-9]+)*|Microsoft([.][A-Za-z0-9]+)+|UIAutomation[A-Za-z]+|Presentation[A-Za-z0-9_.-]+|NAudio([.][A-Za-z0-9]+)*|NVorbis|TagLibSharp|SQLitePCLRaw\.(core|provider\.winsqlite3)|MusicHUD(\.Core)?)\.dll$'
-$entry = '^MusicHUD\.(exe|deps\.json|runtimeconfig\.json)$'
+$managed = '^(System([.][A-Za-z0-9]+)*|Microsoft([.][A-Za-z0-9]+)+|UIAutomation[A-Za-z]+|Presentation[A-Za-z0-9_.-]+|NAudio([.][A-Za-z0-9]+)*|NVorbis|TagLibSharp|SQLitePCLRaw\.(core|provider\.winsqlite3)|WebView2Loader|SenkifyMH(\.Core)?)\.dll$'
+$entry = '^SenkifyMH\.(exe|deps\.json|runtimeconfig\.json)$'
 $bundle = [Collections.Generic.List[IO.FileInfo]]::new()
 $rejected = [Collections.Generic.List[string]]::new()
 foreach ($file in Get-ChildItem -LiteralPath $stage -File -Recurse) {
     $relative = [IO.Path]::GetRelativePath($stage, $file.FullName)
-    if ($relative -match '^(createdump\.exe|mscord(accore(_amd64_amd64_[0-9.]+)?|bi)\.dll)$') { continue }
+    if ($relative -match '^(createdump\.exe|mscord(accore(_amd64_amd64_[0-9.]+)?|bi)\.dll|Microsoft\.Web\.WebView2\.(Core|WinForms|Wpf)\.xml)$') { continue }
     $parts = $relative -split '[\\/]'
     $allowed = ($parts.Count -eq 1 -and ($file.Name -match $native -or $file.Name -match $managed -or $file.Name -match $entry)) -or
+        ($relative -match '^runtimes[\\/]win-x64[\\/]native[\\/]WebView2Loader\.dll$') -or
         ($parts.Count -eq 2 -and $parts[0] -match '^[a-z]{2}(-[A-Z]{2,4})?$' -and $file.Name -match '^(Microsoft|Presentation|ReachFramework|System|UIAutomation|Windows)[.A-Za-z0-9_-]*\.resources\.dll$')
     if (!$allowed -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { $rejected.Add($relative); continue }
     $bundle.Add($file)
@@ -46,7 +47,7 @@ foreach ($doc in $docs) {
 $vendorSource = Join-Path $stage 'licenses/TagLibSharp-2.3.0-source.zip'
 & (Join-Path $PSScriptRoot 'Get-TagLibSource.ps1') -Destination $vendorSource -DownloadPath (Join-Path $output '.taglib-upstream.zip')
 $bundle.Add((Get-Item -LiteralPath $vendorSource))
-$archive = Join-Path $output "MusicHUD-$tag-win-x64-portable.zip"
+$archive = Join-Path $output "SenkifyMH-$tag-win-x64-portable.zip"
 $zip = [IO.Compression.ZipFile]::Open($archive, [IO.Compression.ZipArchiveMode]::Create)
 try {
     foreach ($file in $bundle | Sort-Object FullName) {
@@ -57,7 +58,7 @@ try {
 $validation = [IO.Compression.ZipFile]::OpenRead($archive)
 try {
     $names = @($validation.Entries.FullName)
-    if ($names.Count -ne $bundle.Count -or 'MusicHUD.exe' -cnotin $names -or 'LICENSE' -cnotin $names) { throw 'Archive validation failed.' }
+    if ($names.Count -ne $bundle.Count -or 'SenkifyMH.exe' -cnotin $names -or 'LICENSE' -cnotin $names) { throw 'Archive validation failed.' }
     if ($names | Where-Object { $_ -match '(^[./\\]|(^|/)(Data|Private)(/|$)|\.\./|\.(sqlite|db|wav|mp3|flac|ogg|m4a|csv)$)' }) { throw 'Unexpected data in archive.' }
 } finally { $validation.Dispose() }
 $checksum = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()

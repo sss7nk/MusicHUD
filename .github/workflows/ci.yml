@@ -21,7 +21,7 @@ jobs:
       - name: Audit Git and secrets
         shell: pwsh
         run: |
-          $gitleaks = ./scripts/Get-Gitleaks.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'music-hud-audit')
+          $gitleaks = ./scripts/Get-Gitleaks.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'senkifymh-audit')
           ./scripts/Audit.ps1 -Gitleaks $gitleaks
       - name: Restore and audit dependencies
         run: dotnet restore --locked-mode -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
