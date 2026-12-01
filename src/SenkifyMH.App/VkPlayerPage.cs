@@ -87,13 +87,12 @@ internal static class VkPlayerPage
         }
         """;
 
-    internal const string PlayTarget = """
+    internal const string PlayPlaylist = """
         (() => {
           const button = document.querySelector('[data-testid=Action_TogglePlaying]');
-          if (!button || button.disabled) return null;
-          button.scrollIntoView({ block: "center", inline: "center" });
-          const box = button.getBoundingClientRect();
-          return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+          if (!button || button.disabled) return false;
+          button.click();
+          return true;
         })()
         """;
 
@@ -107,13 +106,12 @@ internal static class VkPlayerPage
         })()
         """;
 
-    internal const string ExpandTarget = """
+    internal const string ExpandList = """
         (() => {
           const button = document.querySelector('[data-testid=audiolistitems-expandbutton]');
-          if (!button) return null;
-          button.scrollIntoView({ block: "center", inline: "center" });
-          const box = button.getBoundingClientRect();
-          return { x: Math.min(window.innerWidth - 12, box.left + box.width / 2), y: box.top + box.height / 2 };
+          if (!button) return false;
+          button.click();
+          return true;
         })()
         """;
 
@@ -127,8 +125,9 @@ internal static class VkPlayerPage
     internal const string PlaylistTitle = """
         (() => {
           const ending = /\s+слушать онлайн бесплатно.*$|\s*[-—|]\s*VK(?:ontakte)?(\s.*)?$/i;
-          const title = document.title.trim();
-          return title && !/^(вконтакте|vk|playlist widget)$/i.test(title) ? title.replace(ending, "").trim() : "";
+          const heading = document.querySelector('[data-testid=MusicPlaylistPage_Header] h1, h1');
+          const title = (heading?.innerText || document.title).trim().replace(ending, "");
+          return title && !/^(вконтакте|vk|плейлист|playlist|playlist widget)$/i.test(title) ? title : "";
         })()
         """;
 }

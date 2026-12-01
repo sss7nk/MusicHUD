@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3 - preview
+
+- Activate the intended VK playlist controls reliably at different window sizes.
+- Prefer the playlist title over a generic VK page title in saved playlists.
+
 ## 0.2.2 - preview
 
 - Show the active VK track, cover and timeline in the desktop overlay and connect its transport controls to VK.

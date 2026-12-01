@@ -313,8 +313,20 @@ internal sealed partial class MainWindow
         var source = core.Source;
         await ExpandVkQueue();
         if (!ReferenceEquals(core, BrowserOnVkMusic()) || source != core.Source) return;
-        if (!model.VkActive) await ClickVkTarget(core, VkPlayerPage.PlayTarget);
+        if (!model.VkActive) await InvokeVkButton(core, VkPlayerPage.PlayPlaylist);
         else if (!model.TransportPlaying) await ControlVk("toggle");
+    }
+
+    private async Task InvokeVkButton(CoreWebView2 core, string expression)
+    {
+        if (!ReferenceEquals(core, BrowserOnVkMusic())) return;
+        try
+        {
+            await core.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
+                JsonSerializer.Serialize(new { expression, userGesture = true, returnByValue = true }));
+            vkPollAt = 0;
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException) { }
     }
 
     private async Task ExpandVkQueue()
@@ -331,7 +343,7 @@ internal sealed partial class MainWindow
             var initial = hints.GetProperty("start").GetDouble();
             if (total <= 0 || count < total)
             {
-                await ClickVkTarget(core, VkPlayerPage.ExpandTarget);
+                await InvokeVkButton(core, VkPlayerPage.ExpandList);
                 await Task.Delay(1150);
                 if (!SourceIsCurrent()) return;
             }
