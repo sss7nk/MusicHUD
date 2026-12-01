@@ -51,6 +51,12 @@ internal sealed partial class MainWindow
         }
         var copy = new StackPanel();
         copy.Children.Add(Text("SenkifyMH", 39, Ink, true));
+        var preview = Text(Caption("Early preview. The app is still in development. Bugs and unfinished features are expected.",
+            "Ранняя тестовая версия. Приложение ещё в разработке: возможны ошибки и недоработки."), 14, Ink, true);
+        preview.TextWrapping = TextWrapping.Wrap;
+        preview.TextTrimming = TextTrimming.None;
+        preview.Margin = new Thickness(0, 3, 0, 6);
+        copy.Children.Add(preview);
         var intro = Text(active is null
             ? Caption("Add your music to start listening.", "Добавьте музыку, чтобы начать слушать.")
             : model.Current is not null ? active.Title + " · " + active.Artist

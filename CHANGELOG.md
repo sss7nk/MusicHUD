@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4 - preview
+
+- Show a clear early-development notice on the app home page and in the project README.
+
 ## 0.2.3 - preview
 
 - Activate the intended VK playlist controls reliably at different window sizes.

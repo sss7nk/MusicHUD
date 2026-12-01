@@ -2,6 +2,9 @@
 
 [Русский](README.ru.md) · [Releases](https://github.com/sss7nk/SenkifyMH/releases)
 
+> [!NOTE]
+> **Early preview.** SenkifyMH is still in development. Bugs and unfinished features are expected.
+
 SenkifyMH is an offline local audio player for Windows with a small geometric overlay. A single playback session drives the overlay and the full-width library window. Close the player window to keep the overlay and audio running. Use the tray icon to exit.
 
 ![SenkifyMH home](docs/screenshots/home-ru.png)
